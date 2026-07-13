@@ -1,0 +1,25 @@
+# ── Environment (JANGAN pernah commit .env asli) ──────────────────────────────
+.env
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.db
+*.db-shm
+*.db-wal
+.pytest_cache/
+
+# ── Uploads (data user, bukan source code) ────────────────────────────────────
+backend/uploads/materi/*
+!backend/uploads/materi/.gitkeep
+
+# ── File personal / temp di root ──────────────────────────────────────────────
+*.pdf
+*.png
+readme_project.zip
+
+# ── VS Code (opsional — hapus baris ini kalau mau share settings tim) ─────────
+.vscode/

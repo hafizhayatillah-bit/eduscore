@@ -1,0 +1,11 @@
+fastapi>=0.136.0
+uvicorn[standard]>=0.46.0
+sqlalchemy>=2.0.0
+python-multipart>=0.0.27
+pydantic>=2.0.0
+aiofiles>=25.0.0
+python-dotenv>=1.0.0
+httpx>=0.27.0
+pdfplumber>=0.11.0
+pgvector>=0.3.0
+psycopg2-binary>=2.9.0

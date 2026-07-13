@@ -1,0 +1,420 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduScore â€” Pemrograman Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&display=swap" rel="stylesheet" />
+  <script src="js/RoleManager.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+
+  <!-- Design system & layout -->
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <!-- UI components -->
+  <link rel="stylesheet" href="css/components.css" />
+  <!-- Animations & micro-interactions -->
+  <link rel="stylesheet" href="css/animations.css" />
+  <!-- Responsive breakpoints -->
+  <link rel="stylesheet" href="css/responsive.css" />
+
+</head>
+<body>
+
+<!-- ===================================================
+     LOGIN SCREEN
+=================================================== -->
+<div id="login-screen" style="display:none; position:fixed; inset:0; z-index:1000;
+     background:var(--bg-primary); align-items:center; justify-content:center;
+     flex-direction:column; gap:0;">
+  <div style="text-align:center; margin-bottom:32px;">
+    <div style="font-size:32px; font-weight:700; color:var(--text-primary); letter-spacing:-0.5px;">EduScore</div>
+    <div style="font-size:14px; color:var(--text-secondary); margin-top:6px;">Pilih mode untuk melanjutkan</div>
+  </div>
+  <div style="display:flex; gap:20px; flex-wrap:wrap; justify-content:center;">
+
+    <!-- Dosen Card -->
+    <div style="background:var(--bg-surface); border:1px solid var(--border-subtle);
+         border-radius:var(--r-xl); padding:36px 32px; min-width:210px; text-align:center;
+         transition:border-color var(--t-base);"
+         onmouseenter="this.style.borderColor='var(--accent)'" onmouseleave="this.style.borderColor='var(--border-subtle)'">
+      <div style="font-size:44px; margin-bottom:14px;">🎓</div>
+      <div style="font-size:17px; font-weight:600; color:var(--text-primary); margin-bottom:4px;">Dosen</div>
+      <div style="font-size:13px; color:var(--text-secondary); margin-bottom:24px;">Dr. Ahmad Fauzi, M.Kom</div>
+      <button onclick="RoleManager.set('dosen'); bootApp();"
+        style="width:100%; padding:10px 0; background:var(--accent); color:#fff;
+               border:none; border-radius:var(--r-md); font-size:14px; font-weight:500;
+               cursor:pointer; transition:background var(--t-fast);"
+        onmouseenter="this.style.background='var(--accent-hover)'" onmouseleave="this.style.background='var(--accent)'">
+        Masuk sebagai Dosen
+      </button>
+    </div>
+
+    <!-- Mahasiswa Card -->
+    <div style="background:var(--bg-surface); border:1px solid var(--border-subtle);
+         border-radius:var(--r-xl); padding:36px 32px; min-width:210px; text-align:center;
+         transition:border-color var(--t-base);"
+         onmouseenter="this.style.borderColor='var(--accent)'" onmouseleave="this.style.borderColor='var(--border-subtle)'">
+      <div style="font-size:44px; margin-bottom:14px;">📚</div>
+      <div style="font-size:17px; font-weight:600; color:var(--text-primary); margin-bottom:4px;">Mahasiswa</div>
+      <div style="font-size:13px; color:var(--text-secondary); margin-bottom:24px;">Budi Santoso · 2021310042</div>
+      <button onclick="RoleManager.set('mahasiswa'); bootApp();"
+        style="width:100%; padding:10px 0; background:var(--bg-elevated); color:var(--text-primary);
+               border:1px solid var(--border-subtle); border-radius:var(--r-md); font-size:14px;
+               font-weight:500; cursor:pointer; transition:background var(--t-fast);"
+        onmouseenter="this.style.background='var(--bg-overlay)'" onmouseleave="this.style.background='var(--bg-elevated)'">
+        Masuk sebagai Mahasiswa
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+
+<div class="app-shell" id="app-shell" style="display:none;">
+
+  <!-- ===================================================
+       TASK 3 â€” SIDEBAR
+  =================================================== -->
+  <aside class="sidebar" role="navigation" aria-label="Navigasi utama">
+    <div class="sidebar-logo">
+      <div class="logo-mark" aria-hidden="true">E</div>
+      <div>
+        <div class="logo-text">EduScore</div>
+        <div class="logo-sub">Learning Dashboard</div>
+      </div>
+    </div>
+
+    <div class="sidebar-course">
+      <div class="sc-code">IF3024</div>
+      <div class="sc-name">Pemrograman Web</div>
+      <div class="sc-meta" id="sidebar-semester">Semester 2 / 2025–2026 · 3 SKS</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Pertemuan</div>
+      <ul id="meeting-nav"></ul>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Halaman</div>
+      <ul>
+        <li>
+          <div class="nav-item" id="nav-dashboard" tabindex="0" role="button"
+               onclick="switchMainTab('dashboard')" onkeydown="keyNav(event,this,'dashboard')">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            Dashboard
+          </div>
+        </li>
+        <li>
+          <div class="nav-item" id="nav-statistics" tabindex="0" role="button"
+               onclick="switchMainTab('statistics')" onkeydown="keyNav(event,this,'statistics')">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            Statistik
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-user mahasiswa-only">
+      <div class="user-avatar" aria-hidden="true">BS</div>
+      <div>
+        <div class="user-name">Budi Santoso</div>
+        <div class="user-nim">2021310042</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================================================
+       TASK 4 â€” MAIN CONTENT
+  =================================================== -->
+  <main class="main-content" role="main">
+
+    <!-- HEADER -->
+    <header class="page-header">
+      <div class="header-meta">
+        <span class="header-badge badge-course">IF3024</span>
+        <span id="hdr-meet" class="header-badge badge-meet">Pertemuan 3 / 14</span>
+        <span id="hdr-status" class="header-badge badge-live">
+          <span class="live-dot" aria-hidden="true"></span>
+          Sedang Berlangsung
+        </span>
+      </div>
+      <h1 id="hdr-title" class="header-title">Pemrograman Web</h1>
+      <div class="header-sub">
+        <span class="header-sub-item">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          Dr. Ahmad Fauzi, M.Kom
+        </span>
+        <span class="header-sub-item">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+          </svg>
+          Semester Genap 2025/2026
+        </span>
+
+      </div>
+    </header>
+
+
+    <!-- =========================================
+         DASHBOARD TAB - single meeting view
+    ========================================= -->
+    <div class="tab-panel active" id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+      <div class="dash-body" id="meeting-panel">
+        <!-- Rendered dynamically by MeetingPanel.js -->
+      </div>
+    </div><!-- /panel-dashboard -->
+
+    <!-- =========================================
+         TASKS 8-11 â€” STATISTICS TAB
+    ========================================= -->
+    <div class="tab-panel" id="panel-statistics" role="tabpanel" aria-labelledby="tab-statistics">
+      <div class="stats-body">
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid" id="kpi-grid" role="region" aria-label="Metrik utama"></div>
+
+        <!-- Line Chart: Completion Rate per Pertemuan -->
+        <div class="chart-card chart-card-full">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Statistik Nilai per Semester</div>
+              <div class="chart-subtitle">Skor final (second chance masuk) vs. target ideal — satu semester</div>
+            </div>
+            <div class="period-switch" role="group" aria-label="Pilih periode">
+              <button class="period-btn active" id="btn-sem" onclick="changePeriod(this,'sem')">Semester 2 / 2025–2026</button>
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:220px">
+            <canvas id="lineChart" aria-label="Grafik tingkat penyelesaian per pertemuan"></canvas>
+          </div>
+        </div>
+
+        <!-- TASK 10 + 11 â€” Bar + Radar -->
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="chart-head">
+              <div>
+                <div class="chart-title">Statistik Nilai Bulan Ini</div>
+                <div class="chart-subtitle" id="bar-subtitle">Data per pertemuan</div>
+              </div>
+            </div>
+            <div class="chart-wrap" style="height:200px">
+              <canvas id="barChart" aria-label="Grafik skor per pertemuan first try vs target"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <div>
+                <div class="chart-title">Profil Kompetensi</div>
+                <div class="chart-subtitle" id="radar-subtitle">Rata-rata 5 komponen penilaian</div>
+              </div>
+            </div>
+            <div class="chart-wrap" style="height:200px">
+              <canvas id="radarChart" aria-label="Radar chart profil kompetensi"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /panel-statistics -->
+
+    <!-- Jadwal placeholder -->
+    <div class="tab-panel" id="panel-jadwal" role="tabpanel" aria-labelledby="tab-jadwal">
+      <div class="dash-body">
+        <div class="empty-state">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+          </svg>
+          <div class="empty-title">Jadwal Perkuliahan</div>
+          <div class="empty-sub">Fitur kalender sedang dalam pengembangan.</div>
+        </div>
+      </div>
+    </div>
+
+  </main><!-- /main-content -->
+
+  <!-- ===================================================
+       TASK 7 â€” RIGHT PANEL
+  =================================================== -->
+  <aside class="right-panel" role="complementary" aria-label="Panel informasi tambahan">
+
+    <!-- Notepad -->
+    <div class="rp-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="display:flex; flex-direction:column; gap:3px;">
+          <div class="rp-label" style="margin-bottom:0;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            Catatan Cepat
+          </div>
+          <span id="role-label" style="font-size:11px; color:var(--text-tertiary); padding-left:19px; letter-spacing:.01em;"></span>
+        </div>
+        <div id="role-switcher" style="display:none; align-items:center;">
+          <button id="btn-switch-role" onclick="switchRole()"
+            style="font-size:11px; padding:3px 9px; cursor:pointer; border-radius:6px;
+                   background:var(--bg-overlay); color:var(--text-secondary);
+                   border:1px solid var(--border); white-space:nowrap;
+                   transition:background 0.15s, color 0.15s;"
+            onmouseenter="this.style.background='var(--bg-elevated)';this.style.color='var(--text-primary)'"
+            onmouseleave="this.style.background='var(--bg-overlay)';this.style.color='var(--text-secondary)'">
+            Ganti User
+          </button>
+        </div>
+      </div>
+      <textarea class="notepad" id="notepad"
+        placeholder="Tulis catatan kuliah, ide, atau pengingat&#8230;"
+        aria-label="Catatan cepat"
+        oninput="autoSaveNote()"
+        spellcheck="false"></textarea>
+      <div class="notepad-footer">
+        <button class="btn btn-ghost" id="save-btn" onclick="saveNote()" aria-label="Simpan catatan">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          Simpan
+        </button>
+      </div>
+    </div>
+
+    <!-- Component Scores -->
+    <div class="rp-section mahasiswa-only">
+      <div class="rp-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        Skor Komponen
+      </div>
+      <div id="component-scores"></div>
+    </div>
+
+
+
+
+
+  </aside>
+
+</div><!-- /app-shell -->
+
+<!-- ===================================================
+     CHAT PANEL — Discussion Agent (right-side drawer)
+=================================================== -->
+<div id="chat-modal" class="chat-overlay" aria-hidden="true" role="complementary" aria-label="Diskusi AI">
+  <div class="chat-panel">
+
+    <!-- Resize handle (drag left edge) -->
+    <div class="chat-resize-handle" id="chat-resize-handle"></div>
+
+    <!-- Header: title + close -->
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <div class="chat-header-title" id="chat-modal-title">Diskusi Pre-Assessment</div>
+        <div class="chat-header-sub" id="chat-modal-sub"></div>
+      </div>
+      <button class="chat-header-close" onclick="closeChatModal()" title="Tutup panel" aria-label="Tutup panel diskusi">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Tabs: Chat AI | Catatan Cepat -->
+    <div class="chat-tabs" role="tablist">
+      <button class="chat-tab active" id="chat-tab-chat" role="tab" aria-selected="true"
+              onclick="switchChatTab('chat')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Chat AI
+      </button>
+      <button class="chat-tab" id="chat-tab-note" role="tab" aria-selected="false"
+              onclick="switchChatTab('note')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Catatan
+      </button>
+    </div>
+
+    <!-- Pane: Chat -->
+    <div class="chat-pane active" id="chat-pane-chat" role="tabpanel">
+      <!-- Messages -->
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-welcome">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--accent-light)"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          <p>Selamat datang di sesi diskusi!</p>
+          <p class="chat-welcome-sub">Bagikan pemikiranmu sebelum mengerjakan soal. Kamu juga bisa membuka catatan di tab sebelah.</p>
+        </div>
+      </div>
+      <!-- Typing indicator -->
+      <div class="chat-typing" id="chat-typing" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <em>AI sedang mengetik…</em>
+      </div>
+      <!-- Footer -->
+      <div class="chat-footer">
+        <div class="chat-input-row">
+          <textarea id="chat-input" class="chat-input" placeholder="Tulis pesanmu…" rows="1"
+                    onkeydown="chatInputKey(event)" oninput="autoResizeChat(this)"></textarea>
+          <button class="chat-send-btn" id="chat-send-btn" onclick="sendChatMessage()" title="Kirim">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+        <button class="chat-finish-btn mahasiswa-only" id="chat-finish-btn" onclick="finishDiscussion()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Selesai Diskusi &amp; Generate Soal
+        </button>
+      </div>
+    </div>
+
+    <!-- Pane: Catatan Cepat -->
+    <div class="chat-pane" id="chat-pane-note" role="tabpanel">
+      <div class="chat-note-area">
+        <div class="chat-note-label">Catatan Cepat</div>
+        <textarea class="chat-note-textarea" id="chat-note-input"
+          placeholder="Tulis catatan kuliahmu di sini…"
+          oninput="chatNoteInput()" spellcheck="false"></textarea>
+        <div class="chat-note-save-row">
+          <button class="chat-note-save-btn" id="chat-note-save-btn" onclick="chatNoteSave()">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:middle"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Simpan
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================================================     JAVASCRIPT â€” External modular files (load order matters)
+=================================================== -->
+<script src="js/data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/Icons.js"></script>
+<script src="js/MeetingPanel.js"></script>
+<script src="js/ChartsManager.js"></script>
+<script src="js/WidgetsManager.js"></script>
+<script src="js/UIManager.js"></script>
+<script src="js/App.js"></script>
+
+</body>
+</html>

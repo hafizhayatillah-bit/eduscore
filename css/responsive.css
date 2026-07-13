@@ -1,0 +1,28 @@
+/* ============================================================
+   RESPONSIVE — Breakpoint overrides (mobile-first collapse).
+   Sidebar and right panel collapse; grids go single-column.
+============================================================ */
+
+/* Tablet landscape — compress right panel */
+@media (max-width: 1120px) {
+  :root { --right-w: 260px; }
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Tablet portrait — hide sidebars, single-column layout */
+@media (max-width: 900px) {
+  .app-shell     { grid-template-columns: 1fr; }
+  .sidebar       { display: none; }
+  .right-panel   { display: none; }
+  .charts-row    { grid-template-columns: 1fr; }
+  .overview-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .dash-body, .stats-body { padding: 14px; }
+  .page-header            { padding: 14px 16px; }
+  .header-title           { font-size: 18px; }
+  .kpi-grid               { grid-template-columns: 1fr 1fr; }
+  .overview-grid          { grid-template-columns: 1fr; }
+}
